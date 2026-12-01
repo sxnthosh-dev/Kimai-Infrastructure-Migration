@@ -36,26 +36,26 @@ jobs:
 
       - name: Update repository
         run: |
-          cd /home/noble_numbat/python-devops-project
+          cd /home/ubuntu_xxvi/workspace/python-devops-project
 
           git fetch origin main
           git reset --hard origin/main
 
       - name: Pull Docker images
         run: |
-          cd /home/noble_numbat/python-devops-project
+          cd /home/ubuntu_xxvi/workspace/python-devops-project
 
           docker compose pull
 
       - name: Start application stack
         run: |
-          cd /home/noble_numbat/python-devops-project
+          cd /home/ubuntu_xxvi/workspace/python-devops-project
 
           docker compose up -d
 
       - name: Show container status
         run: |
-          cd /home/noble_numbat/python-devops-project
+          cd /home/ubuntu_xxvi/workspace/python-devops-project
 
           docker compose ps
 
@@ -128,7 +128,7 @@ jobs:
 
       - name: Deployment summary
         run: |
-          cd /home/noble_numbat/python-devops-project
+          cd /home/ubuntu_xxvi/workspace/python-devops-project
 
           echo "======================================"
           echo "Kimai deployment completed successfully"
