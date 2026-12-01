@@ -43,7 +43,6 @@ services:
       - kimai_var:/opt/kimai/var
       - kimai_public:/opt/kimai/public
 
-
   prometheus:
     image: prom/prometheus:v2.51.0
     container_name: prometheus
@@ -61,18 +60,24 @@ services:
     restart: unless-stopped
     ports:
       - "127.0.0.1:3000:3000"
+    environment:
+      GF_SECURITY_ADMIN_USER: admin
+      GF_SECURITY_ADMIN_PASSWORD: ${GRAFANA_ADMIN_PASSWORD:-admin}
+      GF_SECURITY_SECRET_KEY: ${GRAFANA_SECRET_KEY:-}
     volumes:
       - ./grafana/provisioning:/etc/grafana/provisioning
       - grafana_data:/var/lib/grafana
       - ./grafana/grafana.ini:/etc/grafana/grafana.ini
     networks:
       - internal-network
+
   node-exporter:
     image: prom/node-exporter:v1.8.1
     container_name: node-exporter
     restart: unless-stopped
     networks:
       - internal-network
+
   cadvisor:
     image: gcr.io/cadvisor/cadvisor:v0.49.1
     container_name: cadvisor
@@ -90,6 +95,7 @@ services:
 networks:
   internal-network:
     driver: bridge
+
 volumes:
   mariadb_data:
   grafana_data:

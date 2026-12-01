@@ -1,25 +1,38 @@
+# Python
 .venv/
 venv/
 __pycache__/
 *.pyc
 *.py[cod]
 .pytest_cache/
-.env
-*.log
-*.sql
-*.tfstate
-*.tfstate.*
-.terraform/
-.idea/
-.vscode/
-.DS_Store
 .coverage
-htmlcov/venv/
-venv/
-grafana/grafana.ini
+htmlcov/
 
-# Terraform exclusions
+# Environment & secrets
+.env
+.env.local
+*.sql
+*.log
+
+# Terraform
+.terraform/
 terraform/*.tfvars
 terraform/*.tfstate
 terraform/*.tfstate.*
+
+# IDE
+.idea/
+.vscode/
+.DS_Store
+
+# Grafana local config
 grafana/grafana.ini
+
+# CI/CD
+.github/workflows/ci.yml.backup
+
+# Self-hosted runner
+actions-runner/
+
+# Local backups
+backups/
