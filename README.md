@@ -1,10 +1,8 @@
 # Kimai DevOps Time Tracking Platform
 
-A containerized DevOps project for deploying and operating the open-source **Kimai time-tracking application** with MariaDB, Docker Compose, Terraform, Prometheus, Grafana, Docker Hub, and GitHub Actions.
+A containerized DevOps project that deploys and operates the open-source Kimai time-tracking application with MariaDB, Docker Compose, Terraform, Prometheus, Grafana, Docker Hub, and GitHub Actions.
 
-The project demonstrates infrastructure provisioning, containerization, security configuration, monitoring, alerting, CI/CD, database backup and restore, Docker image versioning, and application rollback.
-
-The implementation runs locally/on-premise using Docker rather than AWS or GCP cloud infrastructure. Cloud-specific requirements that cannot be implemented locally are documented as limitations and future deployment mappings.
+This project demonstrates infrastructure provisioning, containerization, security configuration, monitoring, CI/CD, Docker image versioning, and application rollback — all running locally without cloud dependencies. Cloud-specific requirements that cannot be implemented locally are documented as limitations with future deployment mappings.
 
 ---
 
@@ -51,21 +49,20 @@ The implementation runs locally/on-premise using Docker rather than AWS or GCP c
 
 ## Technology Stack
 
-| Area                     | Technology                               |
-| ------------------------ | ---------------------------------------- |
-| Application              | Kimai                                    |
-| Database                 | MariaDB 11.2.2                           |
-| Containerization         | Docker                                   |
-| Orchestration            | Docker Compose                           |
-| Infrastructure as Code   | Terraform                                |
-| Metrics                  | Prometheus                               |
-| Host metrics             | Node Exporter                            |
-| Container metrics        | cAdvisor                                 |
-| Visualization & Alerting | Grafana 10.4.0                           |
-| Source Control           | Git / GitHub                             |
-| CI/CD                    | GitHub Actions                           |
-| Container Registry       | Docker Hub                               |
-| Backup                   | MariaDB dump + persistent Docker volumes |
+| Area                     | Technology                          |
+| ------------------------ | ----------------------------------- |
+| Application              | Kimai                               |
+| Database                 | MariaDB 11.2.2                      |
+| Containerization         | Docker                              |
+| Orchestration            | Docker Compose                      |
+| Infrastructure as Code   | Terraform                           |
+| Metrics                  | Prometheus                          |
+| Host metrics             | Node Exporter                       |
+| Container metrics        | cAdvisor                            |
+| Visualization & Alerting | Grafana 10.4.0                      |
+| Source Control           | Git / GitHub                        |
+| CI/CD                    | GitHub Actions                      |
+| Container Registry       | Docker Hub                          |
 
 ---
 
@@ -90,16 +87,16 @@ The implementation runs locally/on-premise using Docker rather than AWS or GCP c
 * `.env` and Terraform variable files excluded from Git
 * Private Docker bridge network for service-to-service communication
 
-> The official Kimai image's default user configuration is retained. The project Dockerfile is a thin wrapper around the official Kimai image and should not be described as a custom multi-stage/non-root Dockerfile.
+> The official Kimai image's default user configuration is retained. The project Dockerfile is a thin wrapper around the official Kimai image and should not be described as a custom multi-stage or non-root Dockerfile.
 
 ### Monitoring
 
 Prometheus collects infrastructure metrics from:
 
-* Node Exporter
-* cAdvisor
+* Node Exporter (host-level metrics)
+* cAdvisor (container-level metrics)
 
-Grafana provides the **Kimai Monitoring** dashboard with:
+Grafana provides the **Kimai Monitoring** dashboard with panels for:
 
 1. CPU Usage
 2. Memory Usage
@@ -107,29 +104,17 @@ Grafana provides the **Kimai Monitoring** dashboard with:
 4. Network Receive
 5. Network Transmit
 
-### Alerting
-
-Three Grafana alert rules are configured:
-
-* **Kimai High CPU Usage**
-* **Kimai Low Disk Space**
-* **Kimai Application Health Failure**
-
-The alert rules use a 5-minute pending period and are evaluated every 10 seconds.
-
-A Grafana email contact point has also been configured and tested successfully.
-
 ---
 
 ## Docker Image Versioning
 
-The Kimai application uses a versioned Docker image:
+The Kimai application uses versioned Docker images:
 
 ```text
 sxnthosh/kimai-devops:1.0.0
 ```
 
-A second test/release tag was created:
+A second test/release tag was also created:
 
 ```text
 sxnthosh/kimai-devops:1.0.1
@@ -169,9 +154,7 @@ The verified `1.0.0` image was pushed to Docker Hub and successfully pulled by t
 
 ## CI/CD
 
-GitHub Actions is the CI/CD implementation used for the actual deployment.
-
-The workflow performs:
+GitHub Actions handles the CI/CD pipeline. The workflow performs:
 
 1. Checkout
 2. Docker Compose validation
@@ -185,7 +168,7 @@ The workflow performs:
 10. Grafana verification
 11. Deployment summary
 
-The GitHub Actions workflow has been executed successfully with a **green/passed result**.
+The GitHub Actions workflow has executed successfully with a passing result.
 
 ### CI/CD flow
 
@@ -216,7 +199,7 @@ docker compose up -d
 Deployment successful
 ```
 
-A `Jenkinsfile` is also maintained for the project because Jenkins was part of the original project requirements. Jenkins itself was not executed in the local implementation.
+A `Jenkinsfile` is also maintained because Jenkins was part of the original project requirements. Jenkins itself was not executed in the local implementation.
 
 ---
 
@@ -228,9 +211,7 @@ Create the local environment file from the example:
 cp .env.example .env
 ```
 
-The actual `.env` file must contain the required database, Kimai, and application secrets.
-
-Never commit `.env` to Git.
+The `.env` file must contain the required database, Kimai, and application secrets. Never commit `.env` to Git.
 
 The repository `.gitignore` excludes:
 
@@ -274,7 +255,7 @@ docker compose up -d
 docker compose ps
 ```
 
-Expected services include:
+Expected services:
 
 ```text
 kimai_app
@@ -316,21 +297,21 @@ docker compose start
 
 ## Service URLs
 
-| Service       | URL                                    |
-| ------------- | -------------------------------------- |
-| Kimai         | `http://127.0.0.1:8000`                |
-| Prometheus    | `http://127.0.0.1:9090`                |
-| Grafana       | `http://127.0.0.1:3000`                |
-| cAdvisor      | `http://127.0.0.1:8080`                |
-| Node Exporter | Internal Docker network on port `9100` |
+| Service       | URL                                     |
+| ------------- | --------------------------------------- |
+| Kimai         | `http://127.0.0.1:8000`                 |
+| Prometheus    | `http://127.0.0.1:9090`                 |
+| Grafana       | `http://127.0.0.1:3000`                 |
+| cAdvisor      | `http://127.0.0.1:8080`                 |
+| Node Exporter | Internal Docker network on port `9100`  |
 
-The Terraform-created infrastructure uses separate host ports:
+Terraform-created infrastructure uses separate host ports:
 
-| Service    | Terraform URL           |
-| ---------- | ----------------------- |
-| Kimai      | `http://127.0.0.1:8002` |
-| Prometheus | `http://127.0.0.1:9091` |
-| Grafana    | `http://127.0.0.1:3001` |
+| Service    | Terraform URL            |
+| ---------- | ------------------------ |
+| Kimai      | `http://127.0.0.1:8002`  |
+| Prometheus | `http://127.0.0.1:9091`  |
+| Grafana    | `http://127.0.0.1:3001`  |
 
 ---
 
@@ -377,7 +358,7 @@ View outputs:
 terraform output
 ```
 
-Current Terraform outputs include:
+Current Terraform outputs:
 
 ```text
 kimai_url
@@ -390,9 +371,7 @@ docker_network
 
 ### Terraform backend limitation
 
-The original cloud-oriented requirement called for an S3 remote backend.
-
-This implementation does not use an AWS S3 backend because the project is deployed locally/on-premise. Terraform uses local state for this environment.
+The original requirements called for an S3 remote backend. This implementation uses local state because the project runs locally/on-premise.
 
 ---
 
@@ -407,11 +386,7 @@ node-exporter:9100
 cadvisor:8080
 ```
 
-Prometheus configuration is located at:
-
-```text
-prometheus/prometheus.yml
-```
+Configuration file: `prometheus/prometheus.yml`
 
 The `monitoring/prometheus.yml` file is empty (legacy).
 
@@ -419,13 +394,9 @@ The `monitoring/prometheus.yml` file is empty (legacy).
 
 Grafana uses Prometheus as its data source.
 
-Dashboard:
+**Dashboard:** Kimai Monitoring
 
-```text
-Kimai Monitoring
-```
-
-Dashboard panels:
+**Dashboard panels:**
 
 * CPU Usage
 * Memory Usage
@@ -437,85 +408,79 @@ Dashboard panels:
 
 ## Grafana Alerts
 
-### High CPU
+### Why Monitoring Alerts Matter
 
-```promql
-100 * (
-  1 -
-  avg(
-    rate(node_cpu_seconds_total{
-      job="node",
-      mode="idle"
-    }[5m])
-  )
-)
+Alerts turn passive monitoring into active incident response. Without them, someone has to notice a problem on a dashboard — which only works if someone is watching. Configured alert rules evaluate metrics continuously and notify you when thresholds are crossed, giving you time to respond before users are affected.
+
+### How Prometheus and Grafana Work Together for Alerting
+
+Prometheus collects and stores time-series metrics. Grafana reads those metrics and evaluates alert rules on a defined schedule. When a rule's condition is met for the configured pending period, Grafana changes the alert state to "Firing" and sends notifications through configured contact points. In this project, Prometheus is the sole data source; Grafana handles rule evaluation and notification routing.
+
+### Alert Rules Configured in This Project
+
+Three alert rules are documented in `docs/monitoring/prometheus-grafana.md` and have been created in the Grafana UI (see screenshot `screenshots/03-grafana-alerts.png`). They are **not provisioned as code** — the Grafana provisioning directory (`grafana/provisioning/`) contains only the Prometheus datasource. Alert rules, dashboards, and contact points were configured manually in the Grafana UI.
+
+| Rule Name | What It Detects | PromQL Expression | Condition | Pending Period | Evaluation Interval | Severity/Labels |
+|-----------|-----------------|-------------------|-----------|----------------|---------------------|-----------------|
+| **Kimai High CPU Usage** | Host CPU utilization exceeds 80% | `100 * (1 - avg(rate(node_cpu_seconds_total{job="node",mode="idle"}[5m])))` | Above 80 | 5 minutes | 10 seconds | Not configured in code |
+| **Kimai Low Disk Space** | Available filesystem space drops below 20% | `100 * (node_filesystem_avail_bytes{job="node",fstype!="",mountpoint!~"/proc.*\|/sys.*\|/dev.*"} / node_filesystem_size_bytes{job="node",fstype!="",mountpoint!~"/proc.*\|/sys.*\|/dev.*"})` | Below 20 (20%) | 5 minutes | 10 seconds | Not configured in code |
+| **Kimai Application Health Failure** | Kimai container stops reporting metrics via cAdvisor | Not documented (rule configured in Grafana UI only) | Not documented | 5 minutes | 10 seconds | Not configured in code |
+
+### Notification Configuration
+
+A Grafana email contact point has been configured in the UI. This is **not provisioned as code** — contact points live in Grafana's database (`grafana.db`) and are not exported to the provisioning directory. Notification delivery has not been independently verified.
+
+### Viewing Configured Alert Rules in Grafana
+
+1. Open Grafana at `http://127.0.0.1:3000`
+2. Navigate to **Alerting → Alert rules**
+3. The three rules listed above should appear with their current state (Normal, Pending, or Firing)
+
+### Checking Prometheus Targets and Relevant Metrics
+
+**Verify Prometheus targets are healthy:**
+
+```bash
+curl http://127.0.0.1:9090/api/v1/targets | jq '.data.activeTargets[] | {job: .labels.job, instance: .labels.instance, health: .health}'
 ```
 
-Threshold:
+Both `node` and `cadvisor` targets should show `"health": "up"`.
 
-```text
-Above 80%
+**Test the CPU alert query manually:**
+
+```bash
+curl -G 'http://127.0.0.1:9090/api/v1/query' --data-urlencode 'query=100 * (1 - avg(rate(node_cpu_seconds_total{job="node",mode="idle"}[5m])))'
 ```
 
-Pending period:
+**Test the disk space query:**
 
-```text
-5 minutes
+```bash
+curl -G 'http://127.0.0.1:9090/api/v1/query' --data-urlencode 'query=100 * (node_filesystem_avail_bytes{job="node",fstype!="",mountpoint!~"/proc.*|/sys.*|/dev.*"} / node_filesystem_size_bytes{job="node",fstype!="",mountpoint!~"/proc.*|/sys.*|/dev.*"})'
 ```
 
-### Low Disk Space
+### Troubleshooting an Alert That Is Not Firing
 
-The rule monitors available filesystem capacity and triggers when available space falls below the configured threshold.
+1. **Check the alert rule state in Grafana UI** — Alerting → Alert rules. Look for "Normal," "Pending," or "Firing" status.
+2. **Verify the PromQL query returns data** — Run the query in Prometheus UI (`http://127.0.0.1:9090/graph`) or via the API calls above. If the query returns no data, the alert cannot evaluate.
+3. **Confirm the pending period has elapsed** — Each rule waits 5 minutes after the condition is met before firing. A recent threshold breach may still be in the pending window.
+4. **Check the evaluation interval** — Rules are evaluated every 10 seconds. If the Prometheus scrape interval (15s) is longer than the evaluation interval, some evaluations may see stale data.
+5. **Verify the contact point** — Alerting → Contact points. Check that the email contact point is configured correctly.
+6. **Check Grafana logs** — `docker logs grafana` may show evaluation errors or notification failures.
 
-Threshold:
+### Alerting Capabilities Not Verified
 
-```text
-Below 20%
-```
-
-Pending period:
-
-```text
-5 minutes
-```
-
-### Kimai Application Health
-
-The application health rule uses container monitoring information to detect when the Kimai application is no longer being reported as expected.
-
-Pending period:
-
-```text
-5 minutes
-```
-
----
-
-## Backup and Restore
-
-MariaDB data is stored in a persistent Docker volume.
-
-The project contains backup and restoration documentation:
-
-```text
-BACKUP_RESTORE.md
-```
-
-Backup scripts are available under:
-
-```text
-scripts/
-```
-
-The existing database backup/restore workflow has been tested.
-
-Do not remove the MariaDB volume when performing normal application restarts or deployments.
+* Alert rules are not provisioned as code (no `grafana/provisioning/alerting/` or `dashboards/` directories)
+* Contact point configuration is not version-controlled
+* Notification delivery has not been independently verified
+* Notification templates, mute timings, and silences are not documented
+* No alerting integration with external systems (PagerDuty, Slack, Opsgenie, etc.)
+* The "Kimai Application Health Failure" rule's exact PromQL query and condition are not documented in the repository
 
 ---
 
 ## Security
 
-Security measures implemented in the local environment include:
+Security measures implemented in the local environment:
 
 * Secrets stored in `.env`
 * `.env` excluded from Git
@@ -529,9 +494,8 @@ Security measures implemented in the local environment include:
 * Container health checks
 * Restart policies
 * Versioned Docker images
-* Database backup capability
 
-### Cloud security limitations
+### Cloud Security Limitations
 
 The following cloud-specific controls are not deployed in the local environment:
 
@@ -551,13 +515,7 @@ These requirements are documented in the architecture documents as future cloud 
 
 The project uses explicit Docker image versions rather than relying on an untracked application state.
 
-To switch to a previously verified image version, update the Kimai image in:
-
-```text
-docker-compose.yml
-```
-
-For example:
+To switch to a previously verified image version, update the Kimai image in `docker-compose.yml`:
 
 ```yaml
 kimai:
@@ -573,15 +531,13 @@ docker compose up -d --no-deps --force-recreate kimai
 Verify:
 
 ```bash
-docker inspect kimai_app \
-  --format='Image: {{.Config.Image}}'
+docker inspect kimai_app --format='Image: {{.Config.Image}}'
 ```
 
 Check health:
 
 ```bash
-docker inspect kimai_app \
-  --format='Health: {{.State.Health.Status}}'
+docker inspect kimai_app --format='Health: {{.State.Health.Status}}'
 ```
 
 Check HTTP availability:
@@ -590,7 +546,7 @@ Check HTTP availability:
 curl -I http://127.0.0.1:8000
 ```
 
-The rollback from `1.0.1` to `1.0.0` was successfully tested in this project.
+The rollback from `1.0.1` to `1.0.0` was successfully tested.
 
 ---
 
@@ -619,29 +575,29 @@ grafana_data
 
 ## Project Documentation
 
-| Document                                        | Purpose                                              |
-| ----------------------------------------------- | ---------------------------------------------------- |
-| `README.md`                                     | Project overview and operating instructions          |
-| `docs/architecture/architecture.md`             | Architecture diagram and component details           |
-| `docs/deployment/docker-compose.md`             | Docker Compose deployment guide                      |
-| `docs/monitoring/prometheus-grafana.md`         | Prometheus & Grafana configuration deep dive         |
-| `docs/troubleshooting/common-issues.md`         | Troubleshooting guide                                |
-| `docs/interview-guide.md`                       | Portfolio demonstration guide                        |
-| `docs/high-level-design.md`                     | High-level architecture                              |
-| `docs/low-level-design.md`                      | Detailed technical design                            |
-| `docs/final-completion.md`                      | Project completion summary                           |
-| `docs/operations-runbook.md`                    | Operational procedures                               |
-| `BACKUP_RESTORE.md`                             | Database backup and restore                          |
-| `Dockerfile`                                    | Kimai container image definition                     |
-| `docker-compose.yml`                            | Local service orchestration                          |
-| `Jenkinsfile`                                   | Jenkins pipeline definition (reference)              |
-| `.github/workflows/ci.yml`                      | GitHub Actions CI/CD                                 |
-| `prometheus/prometheus.yml`                     | Prometheus configuration                             |
-| `config/grafana/grafana.ini`                    | Grafana configuration (reference copy)               |
-| `grafana/provisioning/datasources/datasource.yml` | Grafana datasource provisioning          |
-| `terraform/`                                    | Infrastructure as Code                               |
-| `scripts/health-check.sh`                       | Read-only health verification script                 |
-| `scripts/status.sh`                             | Read-only comprehensive status script                |
+| Document | Purpose |
+| -------- | ------- |
+| `README.md` | Project overview and operating instructions |
+| `docs/architecture/architecture.md` | Architecture diagram and component details |
+| `docs/deployment/docker-compose.md` | Docker Compose deployment guide |
+| `docs/monitoring/prometheus-grafana.md` | Prometheus & Grafana configuration deep dive |
+| `docs/troubleshooting/common-issues.md` | Troubleshooting guide |
+| `docs/interview-guide.md` | Portfolio demonstration guide |
+| `docs/high-level-design.md` | High-level architecture |
+| `docs/low-level-design.md` | Detailed technical design |
+| `docs/final-completion.md` | Project completion summary |
+| `docs/operations-runbook.md` | Operational procedures |
+| `BACKUP_RESTORE.md` | Database backup and restore |
+| `Dockerfile` | Kimai container image definition |
+| `docker-compose.yml` | Local service orchestration |
+| `Jenkinsfile` | Jenkins pipeline definition (reference) |
+| `.github/workflows/ci.yml` | GitHub Actions CI/CD |
+| `prometheus/prometheus.yml` | Prometheus configuration |
+| `config/grafana/grafana.ini` | Grafana configuration (reference copy) |
+| `grafana/provisioning/datasources/datasource.yml` | Grafana datasource provisioning |
+| `terraform/` | Infrastructure as Code |
+| `scripts/health-check.sh` | Read-only health verification script |
+| `scripts/status.sh` | Read-only comprehensive status script |
 
 ---
 
@@ -756,7 +712,7 @@ The original assignment includes AWS/GCP-oriented infrastructure requirements.
 
 This project intentionally uses a local/on-premise Docker implementation instead of provisioning paid cloud resources.
 
-The architecture documents identify how the local components could map to cloud services in a future deployment, including:
+The architecture documents identify how the local components could map to cloud services in a future deployment:
 
 * Docker services → cloud compute/container services
 * Docker bridge network → cloud private networking
@@ -793,10 +749,8 @@ No AWS resources are claimed as deployed by this project.
 ## 7. Terraform Infrastructure
 ![Terraform Output](screenshots/07-terraform-output.png)
 
-
 ---
 
 ## License
 
 This project is intended for educational, portfolio, and DevOps infrastructure demonstration purposes.
-# Deploy triggered Tue Dec  1 10:32:50 UTC 2026
