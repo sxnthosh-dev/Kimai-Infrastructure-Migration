@@ -12,13 +12,16 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v5
-      - run: docker compose config
+
+      - name: Validate Compose syntax
+        run: docker compose config --no-interpolate --quiet
 
   deploy:
-    name: Deploy
+    name: Deploy Existing Stack
     needs: validate
     if: github.event_name == 'push' && github.ref == 'refs/heads/main'
     runs-on: self-hosted
+
     env:
       DB_PASSWORD: ${{ secrets.DB_PASSWORD }}
       MARIADB_ROOT_PASSWORD: ${{ secrets.MARIADB_ROOT_PASSWORD }}
@@ -26,14 +29,34 @@ jobs:
       KIMAI_APP_SECRET: ${{ secrets.KIMAI_APP_SECRET }}
       GRAFANA_ADMIN_PASSWORD: ${{ secrets.GRAFANA_ADMIN_PASSWORD }}
       GRAFANA_SECRET_KEY: ${{ secrets.GRAFANA_SECRET_KEY }}
+
     steps:
       - name: Checkout
         uses: actions/checkout@v5
 
-      - name: Create .env from secrets
+      - name: Validate required secrets
+        shell: bash
         run: |
-          cat > .env <<EOF
-          # Database
+          for name in \
+            DB_PASSWORD \
+            MARIADB_ROOT_PASSWORD \
+            KIMAI_ADMIN_PASSWORD \
+            KIMAI_APP_SECRET \
+            GRAFANA_ADMIN_PASSWORD \
+            GRAFANA_SECRET_KEY
+          do
+            if [ -z "${!name}" ]; then
+              echo "Required GitHub Secret is missing: $name"
+              exit 1
+            fi
+          done
+
+      - name: Create deployment environment
+        shell: bash
+        run: |
+          umask 077
+
+          cat > "$GITHUB_WORKSPACE/.env" <<EOF
           DB_HOST=db
           DB_PORT=3306
           DB_NAME=devops_db
@@ -41,7 +64,6 @@ jobs:
           DB_PASSWORD=${DB_PASSWORD}
           MARIADB_ROOT_PASSWORD=${MARIADB_ROOT_PASSWORD}
 
-          # Kimai
           KIMAI_DB_NAME=devops_db
           KIMAI_DB_USER=devuser
           KIMAI_DB_PASSWORD=${DB_PASSWORD}
@@ -50,24 +72,78 @@ jobs:
           KIMAI_APP_SECRET=${KIMAI_APP_SECRET}
           KIMAI_TRUSTED_HOSTS=^127\.0\.0\.1$|^localhost$
 
-          # Grafana
           GRAFANA_ADMIN_PASSWORD=${GRAFANA_ADMIN_PASSWORD}
           GRAFANA_SECRET_KEY=${GRAFANA_SECRET_KEY}
           EOF
 
-      - name: Pull images
-        run: docker compose pull
+      - name: Verify existing containers
+        shell: bash
+        run: |
+          for container in \
+            devops-mariadb \
+            kimai_app \
+            prometheus \
+            grafana \
+            node-exporter \
+            cadvisor
+          do
+            project=$(docker inspect "$container" \
+              --format '{{index .Config.Labels "com.docker.compose.project"}}')
 
-      - name: Deploy stack
-        run: docker compose up -d
+            if [ "$project" != "python-devops-project" ]; then
+              echo "Unexpected Compose project for $container"
+              exit 1
+            fi
+
+            echo "$container ownership verified"
+          done
+
+      - name: Validate deployment configuration
+        run: |
+          docker compose \
+            --project-name python-devops-project \
+            --project-directory /home/ubuntu_xxvi/workspace/python-devops-project \
+            --env-file "$GITHUB_WORKSPACE/.env" \
+            -f "$GITHUB_WORKSPACE/docker-compose.yml" \
+            config --quiet
+
+      - name: Deploy without recreating existing containers
+        run: |
+          docker compose \
+            --project-name python-devops-project \
+            --project-directory /home/ubuntu_xxvi/workspace/python-devops-project \
+            --env-file "$GITHUB_WORKSPACE/.env" \
+            -f "$GITHUB_WORKSPACE/docker-compose.yml" \
+            up -d --no-recreate
 
       - name: Verify deployment
+        shell: bash
         run: |
+          ready=0
+
           for i in {1..30}; do
             if curl -fs http://127.0.0.1:8000/en/homepage >/dev/null; then
+              ready=1
               echo "Kimai responding"
               break
             fi
+
             sleep 5
           done
-          docker compose ps
+
+          docker compose \
+            --project-name python-devops-project \
+            --project-directory /home/ubuntu_xxvi/workspace/python-devops-project \
+            --env-file "$GITHUB_WORKSPACE/.env" \
+            -f "$GITHUB_WORKSPACE/docker-compose.yml" \
+            ps
+
+          if [ "$ready" -ne 1 ]; then
+            echo "Kimai health verification failed"
+            exit 1
+          fi
+
+      - name: Remove deployment environment
+        if: always()
+        shell: bash
+        run: rm -f "$GITHUB_WORKSPACE/.env"
