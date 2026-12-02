@@ -1,0 +1,53 @@
+# Environment & secrets
+.env
+.env.local
+.env.*.local
+*.sql
+*.log
+
+# Terraform
+.terraform/
+terraform/*.tfvars
+terraform/*.tfstate
+terraform/*.tfstate.*
+
+# Git
+.git/
+.gitignore
+
+# IDE
+.idea/
+.vscode/
+.DS_Store
+
+# Python
+.venv/
+venv/
+__pycache__/
+*.pyc
+*.py[cod]
+.pytest_cache/
+.coverage
+htmlcov/
+
+# Documentation
+docs/
+screenshots/
+*.md
+
+# CI/CD
+.github/
+
+# Local backups
+backups/
+
+# Node
+node_modules/
+
+# Docker
+docker-compose.yml.before-*
+Dockerfile.*
+Jenkinsfile
+
+# Scripts (source only, not for build)
+scripts/

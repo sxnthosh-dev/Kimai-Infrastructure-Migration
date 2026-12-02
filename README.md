@@ -248,9 +248,11 @@ Secrets should never be pasted into source control, documentation, or public rep
 ### 1. Clone the repository
 
 ```bash
-git clone <repository-url>
-cd python-devops-project
+git clone https://github.com/sxnthosh-dev/Kimai-Infrastructure-Migration.git
+cd Kimai-Infrastructure-Migration
 ```
+
+**Note:** The running Docker Compose project directory is `/home/ubuntu_xxvi/workspace/python-devops-project` with Compose project name `python-devops-project`. This repository contains the source configuration; the live stack runs from the workspace directory.
 
 ### 2. Configure environment variables
 
@@ -410,6 +412,8 @@ Prometheus configuration is located at:
 ```text
 prometheus/prometheus.yml
 ```
+
+The `monitoring/prometheus.yml` file is empty (legacy).
 
 ### Grafana
 
@@ -615,56 +619,96 @@ grafana_data
 
 ## Project Documentation
 
-| Document                    | Purpose                                     |
-| --------------------------- | ------------------------------------------- |
-| `README.md`                 | Project overview and operating instructions |
-| `docs/high-level-design.md` | High-level architecture                     |
-| `docs/low-level-design.md`  | Detailed technical design                   |
-| `BACKUP_RESTORE.md`         | Database backup and restore                 |
-| `Dockerfile`                | Kimai container image definition            |
-| `docker-compose.yml`        | Local service orchestration                 |
-| `Jenkinsfile`               | Jenkins pipeline definition                 |
-| `.github/workflows/ci.yml`  | GitHub Actions CI/CD                        |
-| `prometheus/prometheus.yml` | Prometheus configuration                    |
-| `terraform/`                | Infrastructure as Code                      |
+| Document                                        | Purpose                                              |
+| ----------------------------------------------- | ---------------------------------------------------- |
+| `README.md`                                     | Project overview and operating instructions          |
+| `docs/architecture/architecture.md`             | Architecture diagram and component details           |
+| `docs/deployment/docker-compose.md`             | Docker Compose deployment guide                      |
+| `docs/monitoring/prometheus-grafana.md`         | Prometheus & Grafana configuration deep dive         |
+| `docs/troubleshooting/common-issues.md`         | Troubleshooting guide                                |
+| `docs/interview-guide.md`                       | Portfolio demonstration guide                        |
+| `docs/high-level-design.md`                     | High-level architecture                              |
+| `docs/low-level-design.md`                      | Detailed technical design                            |
+| `docs/final-completion.md`                      | Project completion summary                           |
+| `docs/operations-runbook.md`                    | Operational procedures                               |
+| `BACKUP_RESTORE.md`                             | Database backup and restore                          |
+| `Dockerfile`                                    | Kimai container image definition                     |
+| `docker-compose.yml`                            | Local service orchestration                          |
+| `Jenkinsfile`                                   | Jenkins pipeline definition (reference)              |
+| `.github/workflows/ci.yml`                      | GitHub Actions CI/CD                                 |
+| `prometheus/prometheus.yml`                     | Prometheus configuration                             |
+| `config/grafana/grafana.ini`                    | Grafana configuration (reference copy)               |
+| `grafana/provisioning/datasources/datasource.yml` | Grafana datasource provisioning          |
+| `terraform/`                                    | Infrastructure as Code                               |
+| `scripts/health-check.sh`                       | Read-only health verification script                 |
+| `scripts/status.sh`                             | Read-only comprehensive status script                |
 
 ---
 
 ## Project Structure
 
 ```text
-python-devops-project/
+Kimai-Infrastructure-Migration/
 │
 ├── .github/
 │   └── workflows/
 │       └── ci.yml
 │
-├── docs/
-│   ├── high-level-design.md
-│   └── low-level-design.md
+├── config/
+│   └── grafana/
+│       └── grafana.ini
 │
-├── grafana/
-│   └── grafana.ini
+├── docs/
+│   ├── architecture/
+│   │   └── architecture.md
+│   ├── deployment/
+│   │   └── docker-compose.md
+│   ├── monitoring/
+│   │   └── prometheus-grafana.md
+│   ├── troubleshooting/
+│   │   └── common-issues.md
+│   └── interview-guide.md
 │
 ├── monitoring/
-│   └── prometheus.yml
+│   └── prometheus.yml (empty, legacy)
 │
 ├── prometheus/
 │   └── prometheus.yml
 │
+├── grafana/
+│   └── provisioning/
+│       └── datasources/
+│           └── datasource.yml
+│
 ├── terraform/
 │   ├── main.tf
-│   ├── network.tf
 │   ├── variables.tf
 │   ├── outputs.tf
 │   ├── versions.tf
-│   └── moved.tf
+│   ├── moved.tf
+│   ├── network.tf
+│   ├── prometheus.yml
+│   └── modules/
+│       ├── network/
+│       ├── database/
+│       ├── fastapi/
+│       ├── prometheus/
+│       └── grafana/
 │
 ├── scripts/
-│   ├── backup.sh
-│   ├── deploy.sh
-│   ├── healthcheck.sh
-│   └── setup.sh
+│   ├── health-check.sh
+│   └── status.sh
+│
+├── screenshots/
+│   ├── 01-kimai.png
+│   ├── 02-grafana-dashboard.png
+│   ├── 03-grafana-alerts.png
+│   ├── 04-prometheus-targets.png
+│   ├── 05-docker-compose.png
+│   ├── 06-github-actions.png
+│   └── 07-terraform-output.png
+│
+├── backups/
 │
 ├── tests/
 │
@@ -673,11 +717,12 @@ python-devops-project/
 ├── Jenkinsfile
 ├── BACKUP_RESTORE.md
 ├── .env.example
+├── .dockerignore
 ├── .gitignore
 └── README.md
 ```
 
-The repository also contains files from the project's earlier FastAPI development stage. Those files are retained as project history and are not the final deployed application.
+**Note on directory structure:** The running Docker Compose project is located at `/home/ubuntu_xxvi/workspace/python-devops-project` (Compose project name: `python-devops-project`). This repository mirrors the configuration. Legacy files from the FastAPI development stage (alembic/, app/, Dockerfile.fastapi-legacy, Dockerfile.backup, requirements.txt, docker-compose.yml.before-*) are retained as project history.
 
 ---
 
